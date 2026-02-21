@@ -9,7 +9,5 @@ const keycloakConfig = {
 export const keycloak = new Keycloak(keycloakConfig);
 
 export function isKeycloakConfigured(): boolean {
-  return Boolean(
-    keycloakConfig.url && keycloakConfig.realm && keycloakConfig.clientId
-  );
+  return false; // Force disable Keycloak
 }

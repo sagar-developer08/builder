@@ -69,10 +69,18 @@ router.post("/register", async (req, res) => {
       { expiresIn: "7d" }
     );
 
+    const session = await prisma.session.create({
+      data: {
+        userId: user.id,
+        token,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
+      },
+    });
+
     logInfo("auth_register", "User registered", { email: user.email }, user.id);
     res.status(201).json({
       success: true,
-      token,
+      token: session.id,
       user: { id: user.id, email: user.email, name: user.name },
     });
   } catch (e) {
@@ -98,10 +106,18 @@ router.post("/login", async (req, res) => {
       { expiresIn: "7d" }
     );
 
+    const session = await prisma.session.create({
+      data: {
+        userId: user.id,
+        token,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
+      },
+    });
+
     logInfo("auth_login", "User logged in", { email: user.email }, user.id);
     res.json({
       success: true,
-      token,
+      token: session.id,
       user: { id: user.id, email: user.email, name: user.name },
     });
   } catch (e) {
@@ -145,6 +161,15 @@ router.post("/keycloak-token", async (req, res) => {
     JWT_SECRET,
     { expiresIn: "7d" }
   );
+
+  const session = await prisma.session.create({
+    data: {
+      userId: user.id,
+      token,
+      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
+    },
+  });
+
   logInfo("auth_keycloak_token", "Keycloak token exchanged", { email: user.email }, user.id);
 
   // Login to Superset backend now so token is cached when user opens editor
@@ -152,7 +177,7 @@ router.post("/keycloak-token", async (req, res) => {
 
   res.json({
     success: true,
-    token,
+    token: session.id,
     user: { id: user.id, email: user.email, name: user.name },
   });
 });
