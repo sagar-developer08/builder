@@ -61,9 +61,65 @@ interface Props {
 }
 
 export default function ElementOptionsDropdown({ element }: Props) {
-  const { dispatch, pendingEtlAutoRunId, setPendingEtlAutoRunId } = useEditor();
+  const { dispatch, pendingEtlAutoRunId, setPendingEtlAutoRunId, pages } = useEditor();
   const [colorInput, setColorInput] = useState(element.styles?.color || "#000000");
   const [bgColorInput, setBgColorInput] = useState(element.styles?.backgroundColor || "#ffffff");
+  const PageSelector = ({ label, value, onChange }: { label: string; value: string; onChange: (val: string) => void }) => {
+    const isPage = value?.startsWith("/");
+    return (
+      <div className="space-y-1.5">
+        <label className="text-xs text-muted-foreground">{label}</label>
+        <div className="flex flex-col gap-2">
+          <Select
+            value={isPage ? "page" : "url"}
+            onValueChange={(t) => {
+              if (t === "page") {
+                if (pages.length > 0) onChange(`/${pages[0].slug}`);
+                else toast.error("No pages available");
+              } else {
+                onChange("");
+              }
+            }}
+          >
+            <SelectTrigger className="h-8 text-xs">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="url">External URL</SelectItem>
+              <SelectItem value="page">Internal Page</SelectItem>
+            </SelectContent>
+          </Select>
+
+          {isPage ? (
+            <Select
+              value={value.substring(1)}
+              onValueChange={(slug) => onChange(`/${slug}`)}
+            >
+              <SelectTrigger className="h-9 text-xs">
+                <SelectValue placeholder="Select page" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="home">Home</SelectItem>
+                {pages.map((p) => (
+                  <SelectItem key={p.id} value={p.slug}>
+                    {p.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : (
+            <Input
+              placeholder="https://..."
+              value={value}
+              onChange={(e) => onChange(e.target.value)}
+              className="h-9 text-xs"
+            />
+          )}
+        </div>
+      </div>
+    );
+  };
+
   const c = getContent(element);
 
   useEffect(() => {
@@ -794,10 +850,7 @@ export default function ElementOptionsDropdown({ element }: Props) {
                 <label className="text-xs text-muted-foreground">Icon name</label>
                 <Input placeholder="Star, Heart, Mail..." value={String(c.iconName ?? "")} onChange={(e) => handleContentUpdate("iconName", e.target.value)} className="h-9 text-xs" />
               </div>
-              <div className="space-y-1.5">
-                <label className="text-xs text-muted-foreground">Link (optional)</label>
-                <Input placeholder="https://..." value={String(c.href ?? "")} onChange={(e) => handleContentUpdate("href", e.target.value)} className="h-9 text-xs" />
-              </div>
+              <PageSelector label="Link (optional)" value={String(c.href ?? "")} onChange={(v) => handleContentUpdate("href", v)} />
             </div>
             <DropdownMenuSeparator />
           </>
@@ -844,10 +897,7 @@ export default function ElementOptionsDropdown({ element }: Props) {
           <>
             <div className="p-3 space-y-3">
               <DropdownMenuLabel className="px-0 text-xs font-semibold flex items-center gap-2"><LinkIcon className="h-4 w-4" /> Link</DropdownMenuLabel>
-              <div className="space-y-1.5">
-                <label className="text-xs text-muted-foreground">URL</label>
-                <Input placeholder="https://..." value={String(c.href ?? "")} onChange={(e) => handleContentUpdate("href", e.target.value)} className="h-9 text-xs" />
-              </div>
+              <PageSelector label="URL" value={String(c.href ?? "")} onChange={(v) => handleContentUpdate("href", v)} />
               <div className="space-y-1.5">
                 <label className="text-xs text-muted-foreground">Text</label>
                 <Input placeholder="Link text" value={String(c.innerText ?? "")} onChange={(e) => handleContentUpdate("innerText", e.target.value)} className="h-9 text-xs" />
@@ -866,10 +916,7 @@ export default function ElementOptionsDropdown({ element }: Props) {
                 <label className="text-xs text-muted-foreground">Label</label>
                 <Input placeholder="Button" value={String(c.buttonLabel ?? "")} onChange={(e) => handleContentUpdate("buttonLabel", e.target.value)} className="h-9 text-xs" />
               </div>
-              <div className="space-y-1.5">
-                <label className="text-xs text-muted-foreground">Link (optional)</label>
-                <Input placeholder="https://..." value={String(c.href ?? "")} onChange={(e) => handleContentUpdate("href", e.target.value)} className="h-9 text-xs" />
-              </div>
+              <PageSelector label="Link (optional)" value={String(c.href ?? "")} onChange={(v) => handleContentUpdate("href", v)} />
             </div>
             <DropdownMenuSeparator />
           </>
