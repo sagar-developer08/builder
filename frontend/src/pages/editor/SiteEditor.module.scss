@@ -1,0 +1,48 @@
+.wrapper {
+  height: 100%;
+  overflow: auto;
+  background: hsl(var(--muted));
+  position: relative;
+}
+
+.canvas {
+  min-height: 100%;
+  background: hsl(var(--muted));
+  transition: transform 0.15s ease-out;
+  padding: 3rem 5rem;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  position: relative;
+  transform-origin: top center;
+}
+
+.wrapperLive {
+  max-width: none;
+  overflow-x: visible;
+  overflow-y: auto;
+  height: auto;
+}
+
+.canvasLive {
+  display: block;
+  justify-content: initial;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  min-height: 100vh;
+  background: transparent;
+}
+
+.exitPreview {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 500;
+  transition: all 0.3s;
+}
+
+.exitPreviewHidden {
+  transform: translateX(5rem);
+  opacity: 0;
+}

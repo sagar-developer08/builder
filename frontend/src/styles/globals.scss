@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 252 100% 10%;
+    /* Dark Blue Text */
+    --card: 0 0% 100%;
+    --card-foreground: 252 100% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 252 100% 10%;
+    --primary: 252 100% 40%;
+    /* #2900cc */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 252 20% 96%;
+    --secondary-foreground: 252 100% 40%;
+    --muted: 252 20% 96%;
+    --muted-foreground: 252 40% 40%;
+    --accent: 252 20% 96%;
+    --accent-foreground: 252 100% 40%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 252 20% 90%;
+    --input: 252 20% 90%;
+    --ring: 252 100% 40%;
+    --radius: 0.5rem;
+    --sidebar-background: 252 20% 98%;
+    --sidebar-foreground: 252 100% 20%;
+    --sidebar-primary: 252 100% 40%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 252 20% 96%;
+    --sidebar-accent-foreground: 252 100% 40%;
+    --sidebar-border: 252 20% 90%;
+    --sidebar-ring: 252 100% 40%;
+  }
+
+  .dark {
+    --background: 252 50% 5%;
+    /* Very Dark Blue Background */
+    --foreground: 252 10% 98%;
+    --card: 252 50% 5%;
+    --card-foreground: 252 10% 98%;
+    --popover: 252 50% 5%;
+    --popover-foreground: 252 10% 98%;
+    --primary: 252 100% 60%;
+    /* Lighter Blue for Dark Mode */
+    --primary-foreground: 252 100% 10%;
+    --secondary: 252 30% 15%;
+    --secondary-foreground: 252 10% 98%;
+    --muted: 252 30% 15%;
+    --muted-foreground: 252 20% 65%;
+    --accent: 252 30% 15%;
+    --accent-foreground: 252 10% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 252 30% 15%;
+    --input: 252 30% 15%;
+    --ring: 252 100% 60%;
+    --sidebar-background: 252 50% 5%;
+    --sidebar-foreground: 252 10% 98%;
+    --sidebar-primary: 252 100% 60%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 252 30% 15%;
+    --sidebar-accent-foreground: 252 10% 98%;
+    --sidebar-border: 252 30% 15%;
+    --sidebar-ring: 252 100% 60%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(-50%);
+  }
+}
