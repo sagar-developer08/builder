@@ -338,17 +338,25 @@ function editorReducer(state: EditorState, action: EditorAction): EditorState {
     case "UNDO":
       if (state.history.currentIndex > 0) {
         const prev = state.history.history[state.history.currentIndex - 1];
-        return { ...state, editor: prev, history: { ...state.history, currentIndex: state.history.currentIndex - 1 } };
+        return {
+          ...state,
+          editor: { ...state.editor, elements: prev.elements, selectedElement: emptyElement },
+          history: { ...state.history, currentIndex: state.history.currentIndex - 1 },
+        };
       }
       return state;
     case "REDO":
       if (state.history.currentIndex < state.history.history.length - 1) {
         const next = state.history.history[state.history.currentIndex + 1];
-        return { ...state, editor: next, history: { ...state.history, currentIndex: state.history.currentIndex + 1 } };
+        return {
+          ...state,
+          editor: { ...state.editor, elements: next.elements, selectedElement: emptyElement },
+          history: { ...state.history, currentIndex: state.history.currentIndex + 1 },
+        };
       }
       return state;
     case "LOAD_DATA":
-      return { ...initialState, editor: { ...initialEditor, elements: action.payload.elements || initialEditor.elements, liveMode: !!action.payload.withLive, zoom: state.editor.zoom, currentPageId: state.editor.currentPageId } };
+      return { ...initialState, editor: { ...initialEditor, elements: action.payload.elements || initialEditor.elements, liveMode: !!action.payload.withLive, previewMode: state.editor.previewMode, zoom: state.editor.zoom, currentPageId: state.editor.currentPageId } };
     case "SET_SITE_ID":
       return { ...state, editor: { ...state.editor, siteId: action.payload.siteId } };
     case "SWITCH_PAGE":

@@ -37,10 +37,24 @@ import {
   CreditCard,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  Star,
+  Heart,
+  Mail,
+  Phone,
+  MapPin,
+  Search,
+  Menu,
+  Home,
+  User,
+  Settings,
+  Check,
+  X,
 } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import IconPicker from "@/components/editor/IconPicker";
 import {
   Dialog,
   DialogContent,
@@ -283,203 +297,203 @@ export default function ElementOptionsDropdown({ element }: Props) {
   if (isEtl) {
     return (
       <>
-      <Dialog open={etlConfigOpen} onOpenChange={setEtlConfigOpen}>
-        <DialogTrigger asChild>{threeDotsTrigger}</DialogTrigger>
-        <DialogContent
-          className="max-w-md max-h-[90vh] overflow-y-auto"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <DialogHeader>
-            <DialogTitle>ETL – Quick config</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <Label className="text-muted-foreground">API endpoint</Label>
-              <Input
-                placeholder="https://api.example.com/run"
-                value={element.apiEndpoint ?? ""}
-                onChange={(e) => handleEtlConfigChange("apiEndpoint", e.target.value)}
-                className="h-9 text-sm"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-muted-foreground">Tenant name</Label>
-              <Input
-                placeholder="Tenant name"
-                value={element.tenantName ?? ""}
-                onChange={(e) => handleEtlConfigChange("tenantName", e.target.value)}
-                className="h-9 text-sm"
-              />
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <Label className="text-muted-foreground">Use session token</Label>
-              <Switch
-                checked={!!element.useToken}
-                onCheckedChange={(checked) =>
-                  dispatch({
-                    type: "UPDATE_ELEMENT",
-                    payload: { elementDetails: { ...element, useToken: checked } },
-                  })
-                }
-              />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-muted-foreground">Request</Label>
-              <Input
-                placeholder="e.g. GET, POST"
-                value={element.request ?? ""}
-                onChange={(e) => handleEtlConfigChange("request", e.target.value)}
-                className="h-9 text-sm"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-muted-foreground">Body</Label>
-              <Textarea
-                placeholder='e.g. {"key": "value"}'
-                value={element.body ?? ""}
-                onChange={(e) => handleEtlConfigChange("body", e.target.value)}
-                className="min-h-[80px] text-sm"
-                rows={4}
-              />
-            </div>
-            <Button
-              className="w-full"
-              onClick={() => handleEtlExecute()}
-              disabled={executing}
-            >
-              {executing ? "Executing…" : "Execute"}
-            </Button>
-            {etlError && (
-              <div className="text-sm text-destructive rounded border border-destructive/30 bg-destructive/10 px-3 py-2">
-                {etlError}
+        <Dialog open={etlConfigOpen} onOpenChange={setEtlConfigOpen}>
+          <DialogTrigger asChild>{threeDotsTrigger}</DialogTrigger>
+          <DialogContent
+            className="max-w-md max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <DialogHeader>
+              <DialogTitle>ETL – Quick config</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4 py-2">
+              <div className="space-y-2">
+                <Label className="text-muted-foreground">API endpoint</Label>
+                <Input
+                  placeholder="https://api.example.com/run"
+                  value={element.apiEndpoint ?? ""}
+                  onChange={(e) => handleEtlConfigChange("apiEndpoint", e.target.value)}
+                  className="h-9 text-sm"
+                />
               </div>
-            )}
-            <div className="flex gap-2 pt-2 border-t">
+              <div className="space-y-2">
+                <Label className="text-muted-foreground">Tenant name</Label>
+                <Input
+                  placeholder="Tenant name"
+                  value={element.tenantName ?? ""}
+                  onChange={(e) => handleEtlConfigChange("tenantName", e.target.value)}
+                  className="h-9 text-sm"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <Label className="text-muted-foreground">Use session token</Label>
+                <Switch
+                  checked={!!element.useToken}
+                  onCheckedChange={(checked) =>
+                    dispatch({
+                      type: "UPDATE_ELEMENT",
+                      payload: { elementDetails: { ...element, useToken: checked } },
+                    })
+                  }
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-muted-foreground">Request</Label>
+                <Input
+                  placeholder="e.g. GET, POST"
+                  value={element.request ?? ""}
+                  onChange={(e) => handleEtlConfigChange("request", e.target.value)}
+                  className="h-9 text-sm"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-muted-foreground">Body</Label>
+                <Textarea
+                  placeholder='e.g. {"key": "value"}'
+                  value={element.body ?? ""}
+                  onChange={(e) => handleEtlConfigChange("body", e.target.value)}
+                  className="min-h-[80px] text-sm"
+                  rows={4}
+                />
+              </div>
               <Button
-                variant="outline"
-                size="sm"
-                className="flex-1"
-                onClick={() => handleDuplicate()}
+                className="w-full"
+                onClick={() => handleEtlExecute()}
+                disabled={executing}
               >
-                <Copy className="h-4 w-4 mr-1" />
-                Duplicate
+                {executing ? "Executing…" : "Execute"}
               </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                className="flex-1 text-destructive hover:text-destructive"
-                onClick={() => handleDelete()}
-              >
-                <Trash className="h-4 w-4 mr-1" />
-                Delete
-              </Button>
+              {etlError && (
+                <div className="text-sm text-destructive rounded border border-destructive/30 bg-destructive/10 px-3 py-2">
+                  {etlError}
+                </div>
+              )}
+              <div className="flex gap-2 pt-2 border-t">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => handleDuplicate()}
+                >
+                  <Copy className="h-4 w-4 mr-1" />
+                  Duplicate
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex-1 text-destructive hover:text-destructive"
+                  onClick={() => handleDelete()}
+                >
+                  <Trash className="h-4 w-4 mr-1" />
+                  Delete
+                </Button>
+              </div>
             </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-      <Dialog open={etlResponseModalOpen} onOpenChange={setEtlResponseModalOpen}>
-        <DialogContent
-          className="max-w-[90vw] max-h-[90vh] overflow-hidden flex flex-col"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <DialogHeader>
-            <DialogTitle>ETL Response</DialogTitle>
-          </DialogHeader>
-          <div className="flex-1 min-h-0 overflow-auto">
-            {etlResponse && etlResponse.length > 0 ? (
-              <div className="border rounded-lg overflow-hidden bg-background">
-                <div className="overflow-x-auto max-h-[70vh]">
-                  <table className="w-full text-sm border-collapse">
-                    <thead className="sticky top-0 bg-muted/90 z-10">
-                      <tr>
-                        <th className="text-left font-semibold px-3 py-3 border-b border-r border-border w-10">
-                          <input
-                            type="checkbox"
-                            checked={etlResponse.length > 0 && etlSelectedRows.size === etlResponse.length}
-                            onChange={(e) => {
-                              const next = e.target.checked ? new Set(etlResponse.map((_, i) => i)) : new Set<number>();
-                              setEtlSelectedRows(next);
-                              if (next.size > 0) fetchListById(next);
-                            }}
-                            className="h-4 w-4 rounded cursor-pointer"
-                          />
-                        </th>
-                        {Object.keys(etlResponse[0]).map((k) => (
-                          <th key={k} className="text-left font-semibold px-4 py-3 border-b border-r border-border last:border-r-0 whitespace-nowrap">
-                            {k.replace(/_/g, " ")}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {etlResponse.map((row, i) => (
-                        <tr key={i} className="border-b border-border last:border-b-0 hover:bg-muted/30">
-                          <td className="px-3 py-2.5 border-r border-border">
+          </DialogContent>
+        </Dialog>
+        <Dialog open={etlResponseModalOpen} onOpenChange={setEtlResponseModalOpen}>
+          <DialogContent
+            className="max-w-[90vw] max-h-[90vh] overflow-hidden flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <DialogHeader>
+              <DialogTitle>ETL Response</DialogTitle>
+            </DialogHeader>
+            <div className="flex-1 min-h-0 overflow-auto">
+              {etlResponse && etlResponse.length > 0 ? (
+                <div className="border rounded-lg overflow-hidden bg-background">
+                  <div className="overflow-x-auto max-h-[70vh]">
+                    <table className="w-full text-sm border-collapse">
+                      <thead className="sticky top-0 bg-muted/90 z-10">
+                        <tr>
+                          <th className="text-left font-semibold px-3 py-3 border-b border-r border-border w-10">
                             <input
                               type="checkbox"
-                              checked={etlSelectedRows.has(i)}
+                              checked={etlResponse.length > 0 && etlSelectedRows.size === etlResponse.length}
                               onChange={(e) => {
-                                e.stopPropagation();
-                                const next = new Set(etlSelectedRows);
-                                if (next.has(i)) next.delete(i);
-                                else next.add(i);
+                                const next = e.target.checked ? new Set(etlResponse.map((_, i) => i)) : new Set<number>();
                                 setEtlSelectedRows(next);
                                 if (next.size > 0) fetchListById(next);
                               }}
                               className="h-4 w-4 rounded cursor-pointer"
-                              onClick={(e) => e.stopPropagation()}
                             />
-                          </td>
+                          </th>
                           {Object.keys(etlResponse[0]).map((k) => (
-                            <td key={k} className="px-4 py-2.5 border-r border-border last:border-r-0">
-                              {row[k] !== null && row[k] !== undefined
-                                ? typeof row[k] === "object"
-                                  ? JSON.stringify(row[k])
-                                  : String(row[k])
-                                : "—"}
-                            </td>
+                            <th key={k} className="text-left font-semibold px-4 py-3 border-b border-r border-border last:border-r-0 whitespace-nowrap">
+                              {k.replace(/_/g, " ")}
+                            </th>
                           ))}
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {etlResponse.map((row, i) => (
+                          <tr key={i} className="border-b border-border last:border-b-0 hover:bg-muted/30">
+                            <td className="px-3 py-2.5 border-r border-border">
+                              <input
+                                type="checkbox"
+                                checked={etlSelectedRows.has(i)}
+                                onChange={(e) => {
+                                  e.stopPropagation();
+                                  const next = new Set(etlSelectedRows);
+                                  if (next.has(i)) next.delete(i);
+                                  else next.add(i);
+                                  setEtlSelectedRows(next);
+                                  if (next.size > 0) fetchListById(next);
+                                }}
+                                className="h-4 w-4 rounded cursor-pointer"
+                                onClick={(e) => e.stopPropagation()}
+                              />
+                            </td>
+                            {Object.keys(etlResponse[0]).map((k) => (
+                              <td key={k} className="px-4 py-2.5 border-r border-border last:border-r-0">
+                                {row[k] !== null && row[k] !== undefined
+                                  ? typeof row[k] === "object"
+                                    ? JSON.stringify(row[k])
+                                    : String(row[k])
+                                  : "—"}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
+              ) : (
+                <p className="text-muted-foreground text-sm">No data to display</p>
+              )}
+            </div>
+            <div className="flex items-center justify-between gap-4 mt-4">
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleEtlPageChange(etlCurrentPage - 1)}
+                  disabled={etlCurrentPage <= 1 || executing}
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  Previous
+                </Button>
+                <span className="text-sm text-muted-foreground whitespace-nowrap">
+                  Page {etlCurrentPage}
+                  {etlTotalPages != null ? ` of ${etlTotalPages}` : ""}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleEtlPageChange(etlCurrentPage + 1)}
+                  disabled={(etlTotalPages != null && etlCurrentPage >= etlTotalPages) || executing}
+                >
+                  Next
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
               </div>
-            ) : (
-              <p className="text-muted-foreground text-sm">No data to display</p>
-            )}
-          </div>
-          <div className="flex items-center justify-between gap-4 mt-4">
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleEtlPageChange(etlCurrentPage - 1)}
-                disabled={etlCurrentPage <= 1 || executing}
-              >
-                <ChevronLeft className="h-4 w-4" />
-                Previous
-              </Button>
-              <span className="text-sm text-muted-foreground whitespace-nowrap">
-                Page {etlCurrentPage}
-                {etlTotalPages != null ? ` of ${etlTotalPages}` : ""}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleEtlPageChange(etlCurrentPage + 1)}
-                disabled={(etlTotalPages != null && etlCurrentPage >= etlTotalPages) || executing}
-              >
-                Next
-                <ChevronRight className="h-4 w-4" />
+              <Button variant="outline" onClick={() => setEtlResponseModalOpen(false)}>
+                Close
               </Button>
             </div>
-            <Button variant="outline" onClick={() => setEtlResponseModalOpen(false)}>
-              Close
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+          </DialogContent>
+        </Dialog>
       </>
     );
   }
@@ -790,10 +804,10 @@ export default function ElementOptionsDropdown({ element }: Props) {
           <>
             <div className="p-3 space-y-3">
               <DropdownMenuLabel className="px-0 text-xs font-semibold">Icon</DropdownMenuLabel>
-              <div className="space-y-1.5">
-                <label className="text-xs text-muted-foreground">Icon name</label>
-                <Input placeholder="Star, Heart, Mail..." value={String(c.iconName ?? "")} onChange={(e) => handleContentUpdate("iconName", e.target.value)} className="h-9 text-xs" />
-              </div>
+              <IconPicker
+                value={String(c.iconName ?? "Star")}
+                onChange={(iconName) => handleContentUpdate("iconName", iconName)}
+              />
               <div className="space-y-1.5">
                 <label className="text-xs text-muted-foreground">Link (optional)</label>
                 <Input placeholder="https://..." value={String(c.href ?? "")} onChange={(e) => handleContentUpdate("href", e.target.value)} className="h-9 text-xs" />

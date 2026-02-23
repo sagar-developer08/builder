@@ -7,7 +7,7 @@ export default function MarqueeElement({ element }: { element: EditorElement }) 
   const text = content.marqueeText ?? "Scrolling text...";
 
   return (
-    <ElementWrapper element={element} className="!w-full !max-w-full overflow-hidden">
+    <ElementWrapper element={element} className="w-full max-w-full overflow-hidden">
       <div className="block py-2 w-full overflow-hidden" style={element.styles}>
         <div
           className="flex whitespace-nowrap w-max"

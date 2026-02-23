@@ -22,7 +22,7 @@ interface Props {
 export default function ElementWrapper({ element, children, className }: Props) {
   const { state, dispatch } = useEditor();
   const isSelected = state.editor.selectedElement.id === element.id;
-  const isLive = state.editor.liveMode;
+  const isLive = state.editor.liveMode || state.editor.previewMode;
   const wrapperRef = useRef<HTMLDivElement>(null);
   const initialSizeRef = useRef<{ width: number; height: number } | null>(null);
   const cumulativeDeltaRef = useRef({ deltaX: 0, deltaY: 0 });
@@ -39,6 +39,7 @@ export default function ElementWrapper({ element, children, className }: Props) 
   }, [isSelected, element.id]);
 
   const handleDragStart = (e: React.DragEvent) => {
+    if (isLive) { e.preventDefault(); return; }
     e.stopPropagation();
     e.dataTransfer.setData(DRAGGED_ELEMENT_ID_KEY, element.id);
     e.dataTransfer.effectAllowed = "move";
@@ -71,7 +72,7 @@ export default function ElementWrapper({ element, children, className }: Props) 
       ref={wrapperRef}
       draggable={!isLive}
       onDragStart={handleDragStart}
-      style={{ width: isLive ? "100%" : (element.styles?.width || "auto"), height: isLive ? "auto" : (element.styles?.height || "auto") }}
+      style={{ width: element.styles?.width || "auto", maxWidth: "100%", height: element.styles?.height || "auto" }}
       className={cn("relative p-0 cursor-grab active:cursor-grabbing", effectiveClassName, {
         "!border-blue-500 !border-2":
           isSelected && !isLive && state.editor.selectedElement.type !== "__body",

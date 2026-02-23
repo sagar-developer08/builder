@@ -88,3 +88,26 @@
     transform: translateX(-50%);
   }
 }
+
+/* Global responsive rules for built websites */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+img,
+video,
+iframe,
+embed,
+object {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Stack flex rows on small screens */
+@media (max-width: 767px) {
+  [data-element-id] {
+    max-width: 100% !important;
+  }
+}

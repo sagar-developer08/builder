@@ -51,6 +51,7 @@ export default function Container({ element }: { element: EditorElement }) {
   const { state, dispatch, setPendingEtlAutoRunId } = useEditor();
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [rerunLoadingIndex, setRerunLoadingIndex] = useState<number | null>(null);
+  const isLive = state.editor.liveMode || state.editor.previewMode;
   const isSelected = state.editor.selectedElement.id === id;
   const containerRef = useRef<HTMLDivElement>(null);
   const initialSizeRef = useRef<{ width: number; height: number } | null>(null);
@@ -186,6 +187,7 @@ export default function Container({ element }: { element: EditorElement }) {
   );
 
   const handleDrop = (e: React.DragEvent) => {
+    if (isLive) return;
     e.stopPropagation();
     setIsDraggingOver(false);
     const draggedElementId = e.dataTransfer.getData(DRAGGED_ELEMENT_ID_KEY);
@@ -585,7 +587,7 @@ export default function Container({ element }: { element: EditorElement }) {
         addElement({ content: { audioUrl: "", controls: true }, id: createId(), name: "Audio", styles: {}, type: "audio", category: "Media" });
         break;
       case "marquee":
-        addElement({ content: { marqueeText: "Scrolling text..." }, id: createId(), name: "Marquee", styles: { color: "black", fontSize: "1rem" }, type: "marquee", category: "Media" });
+        addElement({ content: { marqueeText: "Scrolling text..." }, id: createId(), name: "Marquee", styles: { color: "black", fontSize: "1rem", width: "100%" }, type: "marquee", category: "Media" });
         break;
       case "icon":
         addElement({ content: { iconName: "Star", href: "" }, id: createId(), name: "Icon", styles: { fontSize: "1.5rem" }, type: "icon", category: "Media" });
@@ -600,7 +602,19 @@ export default function Container({ element }: { element: EditorElement }) {
         addElement({ content: { buttonLabel: "Button", href: "#" }, id: createId(), name: "Button", styles: {}, type: "button", category: "Basic" });
         break;
       case "form":
-        addElement({ content: [], id: createId(), name: "Form", styles: { ...defaultStyles }, type: "form", category: "Form" });
+        addElement({
+          content: [
+            { content: { inputType: "text", placeholder: "Name" }, id: createId(), name: "Input", styles: { width: "100%", marginBottom: "0.5rem" }, type: "input", category: "Form" },
+            { content: { inputType: "email", placeholder: "Email" }, id: createId(), name: "Input", styles: { width: "100%", marginBottom: "0.5rem" }, type: "input", category: "Form" },
+            { content: { placeholder: "Message" }, id: createId(), name: "Textarea", styles: { width: "100%", marginBottom: "0.5rem" }, type: "textarea", category: "Form" },
+            { content: { buttonLabel: "Submit" }, id: createId(), name: "Submit", styles: {}, type: "submitButton", category: "Form" },
+          ],
+          id: createId(),
+          name: "Form",
+          styles: { ...defaultStyles, display: "flex", flexDirection: "column", gap: "0.5rem" },
+          type: "form",
+          category: "Form",
+        });
         break;
       case "input":
         addElement({ content: { inputType: "text", placeholder: "" }, id: createId(), name: "Input", styles: {}, type: "input", category: "Form" });
@@ -682,19 +696,21 @@ export default function Container({ element }: { element: EditorElement }) {
   };
 
   const handleDragOver = (e: React.DragEvent) => {
+    if (isLive) return;
     e.preventDefault();
     e.stopPropagation();
     setIsDraggingOver(true);
   };
 
   const handleDragLeave = (e: React.DragEvent) => {
+    if (isLive) return;
     e.preventDefault();
     e.stopPropagation();
     setIsDraggingOver(false);
   };
 
   const handleDragStart = (e: React.DragEvent) => {
-    if (type === "__body") return;
+    if (isLive || type === "__body") return;
     e.dataTransfer.setData(DRAGGED_ELEMENT_ID_KEY, id);
     e.dataTransfer.setData("componentType", type || "container");
     e.dataTransfer.effectAllowed = "move";
@@ -739,14 +755,14 @@ export default function Container({ element }: { element: EditorElement }) {
       {...formProps}
       ref={containerRef as React.RefObject<HTMLDivElement & HTMLFormElement>}
       data-element-id={id}
-      draggable={type !== "__body" && !state.editor.liveMode}
-      className={cn("relative group", type !== "__body" && "my-1", {
-        "max-w-full w-full": (type === "container" || type === "section" || type === "form" || type === "etl" || isColumnLayout || isRowLayout || isGridLayout || isComplexLayout) && (!styles?.width || state.editor.liveMode),
+      draggable={type !== "__body" && !isLive}
+      className={cn("relative group", {
+        "max-w-full w-full": (type === "container" || type === "section" || type === "form" || type === "etl" || isColumnLayout || isRowLayout || isGridLayout || isComplexLayout) && (!styles?.width || isLive),
         "h-fit": (type === "container" || type === "section" || type === "form" || type === "etl") && !styles?.height,
         "h-full": type === "__body" && !styles?.height,
-        "!h-screen !m-0 !rounded-none": type === "__body" && state.editor.liveMode,
+        "!h-screen !m-0 !rounded-none": type === "__body" && isLive,
         "shrink-0": type === "__body", // Prevent body from shrinking in flex container
-        "cursor-grab active:cursor-grabbing": type !== "__body" && !state.editor.liveMode,
+        "cursor-grab active:cursor-grabbing": type !== "__body" && !isLive,
         // Column layouts and complex row layouts (horizontal on desktop, vertical on mobile)
         "flex flex-col md:flex-row": isColumnLayout || type === "Sidebar2Row" || type === "Layout2" || type === "Layout3",
         // Row layouts and complex column layouts
@@ -754,23 +770,34 @@ export default function Container({ element }: { element: EditorElement }) {
         // Grid layouts
         "grid grid-cols-1 md:grid-cols-2": type === "Grid2x2",
         "grid grid-cols-1 md:grid-cols-3": type === "Layout7",
-        // Responsive device widths
-        "!w-[350px]": type === "__body" && state.editor.device === "Mobile" && !state.editor.liveMode && !styles?.width,
-        "!w-[800px]": type === "__body" && state.editor.device === "Tablet" && !state.editor.liveMode && !styles?.width,
-        "!w-full": type === "__body" && (state.editor.liveMode || (state.editor.device === "Desktop" && !styles?.width)),
+        // Responsive device widths (handled via inline style below)
         // Selection outlines
         "!outline-blue-500 !outline-2":
-          isSelected && !state.editor.liveMode && state.editor.selectedElement.type !== "__body" && !isDraggingOver,
-        "!outline-yellow-400 !outline-4": isSelected && !state.editor.liveMode && state.editor.selectedElement.type === "__body",
+          isSelected && !isLive && state.editor.selectedElement.type !== "__body" && !isDraggingOver,
+        "!outline-yellow-400 !outline-4": isSelected && !isLive && state.editor.selectedElement.type === "__body",
         "!outline-yellow-400 outline-dashed !outline-2": isDraggingOver,
-        "outline-dashed outline-[1px] outline-slate-300": !state.editor.liveMode,
+        "outline-dashed outline-[1px] outline-slate-300": !isLive,
       })}
       style={{
-        width: state.editor.liveMode && type !== "__body" ? "100%" : styles?.width,
-        height: state.editor.liveMode && type !== "__body" ? "auto" : styles?.height,
+        width: type === "__body"
+          ? (isLive
+            ? "100%"
+            : styles?.width
+              ? styles.width
+              : state.editor.device === "Mobile"
+                ? "350px"
+                : state.editor.device === "Tablet"
+                  ? "800px"
+                  : "100%")
+          : (styles?.width || "100%"),
+        maxWidth: type !== "__body" ? "100%" : undefined,
+        height: styles?.height,
         flex: styles?.flex,
+        boxSizing: "border-box" as const,
+        overflow: styles?.overflow || (styles?.height && type !== "__body" ? "auto" : undefined),
         display: styles?.display || (isColumnLayout ? "flex" : isRowLayout ? "flex" : isGridLayout ? "grid" : isComplexLayout ? "flex" : undefined),
         flexDirection: styles?.flexDirection || (isRowLayout || type === "Header2Col" || type === "2ColFooter" || type === "Layout1" || type === "Layout4" || type === "Layout5" || type === "Layout6" || type === "Layout8" ? "column" : undefined),
+        flexWrap: styles?.flexWrap || ((isColumnLayout || isComplexLayout) ? "wrap" as const : undefined),
         gridTemplateColumns: styles?.gridTemplateColumns || (type === "Grid2x2" ? "repeat(2, 1fr)" : type === "Layout7" ? "repeat(3, 1fr)" : undefined),
         gridTemplateRows: styles?.gridTemplateRows || (type === "Grid2x2" ? "repeat(2, 1fr)" : type === "Layout7" ? "repeat(2, 1fr)" : undefined),
       } as React.CSSProperties}
@@ -783,13 +810,13 @@ export default function Container({ element }: { element: EditorElement }) {
         dispatch({ type: "CHANGE_SELECTED_ELEMENT", payload: { elementDetails: element } });
       }}
     >
-      {isSelected && !state.editor.liveMode && (
+      {isSelected && !isLive && (
         <Badge className="absolute -top-6 -left-px rounded-none rounded-t-lg hidden sm:flex sm:items-center sm:gap-1 bg-primary text-primary-foreground">
           <GripVertical size={12} className="opacity-80 shrink-0" aria-hidden />
           {type === "etl" ? "ETL" : name}
         </Badge>
       )}
-      <div style={{ ...styles, width: undefined, height: undefined } as React.CSSProperties} className={cn("w-full h-full", type === "etl" ? "p-0" : (type === "__body" && state.editor.liveMode) ? "p-0" : "p-4")}>
+      <div style={{ ...styles, width: undefined, height: undefined } as React.CSSProperties} className={cn("w-full h-full", type === "etl" ? "p-0" : "p-4")}>
         {type === "etl" && element.etlDetailData && element.etlDetailData.length > 0 ? (
           <div className="flex flex-col gap-3 min-h-[100px] w-full rounded-lg border bg-card shadow-sm border-border p-4 overflow-auto">
             {element.etlDetailData.map((item, idx) => {
@@ -906,19 +933,19 @@ export default function Container({ element }: { element: EditorElement }) {
           Array.isArray(content) && content.map((child) => <Recursive key={child.id} element={child} />)
         )}
       </div>
-      {isSelected && !state.editor.liveMode && state.editor.selectedElement.type !== "__body" && (
+      {isSelected && !isLive && state.editor.selectedElement.type !== "__body" && (
         <ElementOptionsDropdown element={element} />
       )}
 
       {/* Resize handles for columns, rows, grids, cells, and containers */}
-      {isSelected && !state.editor.liveMode && (type === "__body" || type === "container" || type === "etl" || type === "section" || isColumnLayout || isRowLayout || isGridLayout || isComplexLayout || isCell) && (
+      {isSelected && !isLive && (type === "__body" || type === "container" || type === "etl" || type === "section" || isColumnLayout || isRowLayout || isGridLayout || isComplexLayout || isCell) && (
         <>
           {/* Right edge resize handle for width */}
           <ResizeHandle
             direction="horizontal"
             onResize={(dx) => handleResize(dx, 0)}
             className="right-0 top-0 bottom-0 w-2 hover:w-3 transition-all rounded-r-sm cursor-ew-resize"
-            disabled={state.editor.liveMode}
+            disabled={isLive}
           />
 
           {/* Bottom edge resize handle for height */}
@@ -926,7 +953,7 @@ export default function Container({ element }: { element: EditorElement }) {
             direction="vertical"
             onResize={(_, dy) => handleResize(0, dy)}
             className="bottom-0 left-0 right-0 h-2 hover:h-3 transition-all rounded-b-sm cursor-ns-resize"
-            disabled={state.editor.liveMode}
+            disabled={isLive}
           />
 
           {/* Corner resize handle for both dimensions */}
@@ -934,7 +961,7 @@ export default function Container({ element }: { element: EditorElement }) {
             direction="both"
             onResize={handleResize}
             className="bottom-0 right-0 w-5 h-5 rounded-br-sm cursor-nwse-resize"
-            disabled={state.editor.liveMode}
+            disabled={isLive}
           />
         </>
       )}

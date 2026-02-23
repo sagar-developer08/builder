@@ -1,55 +1,27 @@
 import { EditorElement } from "@/contexts/EditorContext";
 import ElementWrapper from "./ElementWrapper";
-import {
-  Star,
-  Heart,
-  Mail,
-  Phone,
-  MapPin,
-  Search,
-  Menu,
-  Home,
-  User,
-  Settings,
-  Link as LinkIcon,
-  Image as ImageIcon,
-  FileText,
-  Check,
-  X,
-  ChevronRight,
-  ChevronDown,
-  type LucideIcon,
-} from "lucide-react";
-
-const iconMap: Record<string, LucideIcon> = {
-  Star,
-  Heart,
-  Mail,
-  Phone,
-  MapPin,
-  Search,
-  Menu,
-  Home,
-  User,
-  Settings,
-  Link: LinkIcon,
-  Image: ImageIcon,
-  File: FileText,
-  Check,
-  X,
-  ChevronRight,
-  ChevronDown,
-};
+import { icons, Star } from "lucide-react";
 
 export default function IconElement({ element }: { element: EditorElement }) {
   if (Array.isArray(element.content)) return null;
   const content = element.content as { iconName?: string; href?: string };
   const name = content.iconName || "Star";
   const href = content.href?.trim();
-  const IconComponent = iconMap[name] || Star;
-  const size = element.styles?.fontSize ? parseInt(String(element.styles.fontSize), 10) || 24 : 24;
+  const IconComponent = (icons as Record<string, typeof Star>)[name] || Star;
 
-  const icon = <IconComponent size={size} className="shrink-0" style={element.styles} />;
+  // Parse size from fontSize style, handling px and rem units
+  let size = 24;
+  if (element.styles?.fontSize) {
+    const raw = String(element.styles.fontSize);
+    if (raw.endsWith("rem")) {
+      size = Math.round(parseFloat(raw) * 16) || 24;
+    } else {
+      size = parseInt(raw, 10) || 24;
+    }
+  }
+
+  const { fontSize: _fs, ...iconStyles } = element.styles || {};
+  const icon = <IconComponent size={size} className="shrink-0" style={iconStyles} />;
 
   return (
     <ElementWrapper element={element} className="!w-fit !h-fit inline-flex">
